@@ -240,30 +240,35 @@ def modify(
     for repo in ctx.repos:
         url = f"https://api.github.com/repos/{ctx.username}/{repo}/milestones"
         headers = _github_headers(ctx.token)
-        params = {"state": "open"}
-        response = requests.get(
-            url, headers=headers, params=params, timeout=_REQUEST_TIMEOUT
-        )
+        page_url: str | None = url
+        params: dict[str, str] | None = {"state": "all"}
+        while page_url:
+            response = requests.get(
+                page_url, headers=headers, params=params, timeout=_REQUEST_TIMEOUT
+            )
+            if response.status_code != HTTPStatus.OK:
+                _echo_error(f"Failed to get milestones in {repo}: {response.reason}")
+                raise typer.Exit(_FAILED_EXIT_CODE)
 
-        if response.status_code == HTTPStatus.OK:
-            milestones = response.json()
-            for milestone in milestones:
-                if milestone["title"] == title:
-                    milestone_found = True
-                    milestone_number = milestone["number"]
-                    modify_url = f"{url}/{milestone_number}"
-                    modify_response = requests.patch(
-                        modify_url, headers=headers, json=data, timeout=_REQUEST_TIMEOUT
+            milestone = next(
+                (ms for ms in response.json() if ms["title"] == title), None
+            )
+            if milestone is not None:
+                milestone_found = True
+                modify_url = f"{url}/{milestone['number']}"
+                modify_response = requests.patch(
+                    modify_url, headers=headers, json=data, timeout=_REQUEST_TIMEOUT
+                )
+                if modify_response.status_code == HTTPStatus.OK:
+                    _echo_ok(f"Milestone '{title}' modified successfully in {repo}")
+                else:
+                    _echo_error(
+                        f"Failed to modify milestone '{title}' in {repo}: {modify_response.reason}"
                     )
-                    if modify_response.status_code == HTTPStatus.OK:
-                        _echo_ok(f"Milestone '{title}' modified successfully in {repo}")
-                    else:
-                        _echo_error(
-                            f"Failed to modify milestone '{title}' in {repo}: {modify_response.reason}"
-                        )
-        else:
-            _echo_error(f"Failed to get milestones in {repo}: {response.reason}")
-            raise typer.Exit(_FAILED_EXIT_CODE)
+                break
+
+            page_url = response.links.get("next", {}).get("url")
+            params = None
     if not milestone_found:
         _echo_error(f"Failed to find {title} in any of {ctx.repos}")
         raise typer.Exit(_FAILED_EXIT_CODE)

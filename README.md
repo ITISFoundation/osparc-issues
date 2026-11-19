@@ -44,6 +44,9 @@ make modify-milestone token=GITHUB_TOKEN title="dummy-name" ntitle="new-name" nd
 # to close a milestone (shortcut for modify-milestone ... nstate=closed)
 make close-milestone token=GITHUB_TOKEN title="dummy-name"
 
+# to reopen a closed milestone by exact title across configured repositories
+make modify-milestone token=GITHUB_TOKEN title="dummy-name" nstate=open
+
 # to list milestones across repos (optional title=<filter>, state=open|closed|all, default: open)
 make list-milestones token=GITHUB_TOKEN
 make list-milestones token=GITHUB_TOKEN title="dummy" state=all
