@@ -8,7 +8,8 @@ This is an [issue-only repo](https://help.github.com/en/articles/creating-an-iss
 - 🏷️ [issues](https://github.com/ITISFoundation/osparc-issues/issues)
   - Create a [new issue](https://github.com/ITISFoundation/osparc-issues/issues/new/choose)  ?
 - 📅 [reviews](reviews) - agenda & report on every sprint review
-- 🏆 [SM_counts](SM_counts) - Scrum Masters rankings (by counts)
+- 🏆 [release-notes](release-notes) - release notes per product
+- 🏅 [SM_counts](SM_counts) - Scrum Masters rankings (by counts)
 
 ## To manage milestones in multiple repositories
 
@@ -55,3 +56,18 @@ make list-milestones token=GITHUB_TOKEN title="dummy" state=all
 The code to create/modify/list milestones uses a hard-coded list of repositories, don't be shy update it if it's missing information.
 Also, as this is open source, just feel free to improve the code...
 Note: deleting milestones is currently not supported by these recipes; closing a milestone (`nstate=closed`) hides it from the default open view without losing its history or links from issues.
+
+## Release drafts
+
+One command writes a draft per product from the `osparc-simcore` release notes of a tag:
+
+```bash
+make devenv
+source .venv/bin/activate
+
+make release-drafts version=1.99.0
+```
+
+The draft is the raw list of merged pull requests, which then gets rewritten for the
+users of each product. See [release-notes/README.md](release-notes) for what a finished
+file looks like.
