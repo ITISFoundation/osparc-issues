@@ -133,3 +133,13 @@ check_defined = \
 __check_defined = \
     $(if $(value $1),, \
       $(error Undefined $1$(if $2, ($2))))
+
+
+#
+# Release drafts
+#
+
+.PHONY: release-drafts
+release-drafts: .venv ## writes one release draft per product (use version=X.Y.X, optional previous=A.B.C)
+	@test -n "$(version)" || { echo "usage: make release-drafts version=X.Y.X [previous=A.B.C]"; exit 1; }
+	$</bin/python scripts/make_release_drafts.py $(version) $(if $(previous),--previous $(previous),)
