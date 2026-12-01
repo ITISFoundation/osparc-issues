@@ -7,7 +7,8 @@ They are read by the users of the product, so a finished file:
 
 - states what the platform does now, in language a user acts on
 - names no developer and no internal component
-- links the pull request behind every point
+- links a pull request only where a point is a one-line fix — a sentence that
+  explains itself carries no link, because users read these and do not click through
 - keeps the complete list of merged pull requests collapsed at the bottom, so
   simplifying the highlights hides nothing
 
